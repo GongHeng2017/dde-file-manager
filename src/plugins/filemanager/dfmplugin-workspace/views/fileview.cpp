@@ -771,7 +771,7 @@ void FileView::viewModeChanged(quint64 windowId, int viewMode)
 {
     Global::ViewMode mode = static_cast<Global::ViewMode>(viewMode);
     if (currentViewMode() == mode) {
-        qWarning() << "Current view mode equal to the new view mode that switched by global event. Don't need to do anything.";
+        fmDebug() << "Current view mode equal to the new view mode that switched by global event. Don't need to do anything.";
         return;
     }
 
@@ -2041,6 +2041,7 @@ void FileView::startDrag(Qt::DropActions supportedActions)
         else if (supportedActions & Qt::CopyAction && dragDropMode() != QAbstractItemView::InternalMove)
             dropAction = Qt::CopyAction;
 
+        WindowUtils::adjustDragActions(&supportedActions, &dropAction);
         drag->exec(supportedActions, dropAction);
     }
 }
@@ -2476,6 +2477,9 @@ void FileView::rowsAboutToBeRemoved(const QModelIndex &parent, int start, int en
 
 void FileView::showEvent(QShowEvent *event)
 {
+    if (itemDelegate())
+        itemDelegate()->hideNotEditingIndexWidget();
+
     DListView::showEvent(event);
     focusOnView();
 

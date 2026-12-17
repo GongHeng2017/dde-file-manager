@@ -20,8 +20,6 @@ set(SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/commandparser.h
     ${CMAKE_CURRENT_SOURCE_DIR}/commandparser.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/private/commandparser_p.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/sessionloader.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/sessionloader.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/dragmonitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/dragmonitor.h
     )
@@ -32,6 +30,9 @@ find_package(Dtk6 COMPONENTS Widget REQUIRED)
 
 
 add_executable(${PROJECT_NAME} ${SRCS})
+
+include(${CMAKE_SOURCE_DIR}/src/apps/DFMAppCommon.cmake)
+dfm_apply_app_safemode_to_target(${PROJECT_NAME})
 
 target_include_directories(${PROJECT_NAME} 
     PRIVATE

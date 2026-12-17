@@ -39,6 +39,49 @@ namespace ddeshell {
  */
 bool setSkipDockPreview(QWindow *window, bool skip);
 
+/*!
+ * \brief Keeps \a window above ordinary windows on Treeland
+ *
+ * Requests the always-on-top role of the same shell surface used by
+ * setSkipDockPreview. A dialog opened without a transient parent - for
+ * example from a D-Bus request - has no window to stack above, so it can end
+ * up behind the window the user is working with; the role lifts it into the
+ * layer above normal toplevels for as long as it lives.
+ *
+ * The role is part of shell protocol version 2. When the compositor only
+ * exposes version 1 the request cannot be expressed: the window keeps the
+ * normal role and the call is a no-op. Calling from showEvent() applies the
+ * role before the surface is mapped, together with the skip flags.
+ *
+ * Returns false when there is no Wayland platform, as with
+ * setSkipDockPreview.
+ */
+bool setAlwaysOnTop(QWindow *window, bool alwaysOnTop);
+
+/*!
+ * \brief Suggests where Treeland should place \a window when it first maps it
+ *
+ * Wayland leaves the position of a toplevel to the compositor and drops
+ * QWindow::move() on the floor, so a dialog that centres itself with
+ * moveToCenter() ends up wherever the compositor's placement rule puts it -
+ * Treeland cascades new windows next to the most recent one, which is not
+ * where the dialog would land on X11. The dde shell surface carries a
+ * placement hint that Treeland reads while placing the window for the first
+ * time, which is what this call sets.
+ *
+ * \a pos is in the global coordinate space the widget geometry uses; it is
+ * translated to the origin of the output the window sits on, as the request
+ * expects. Placement is still the compositor's decision, it may adjust the
+ * position to keep the titlebar reachable.
+ *
+ * The hint belongs to the shell surface, so it has to arrive before the window
+ * is mapped: call it from showEvent(), like the requests above. It is sent
+ * again when a hidden window is shown with a new wl_surface.
+ *
+ * Returns false when there is no Wayland platform.
+ */
+bool setPositionHint(QWindow *window, const QPoint &pos);
+
 }   // namespace ddeshell
 
 DFMBASE_END_NAMESPACE

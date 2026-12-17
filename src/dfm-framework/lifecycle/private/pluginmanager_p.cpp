@@ -150,7 +150,7 @@ void PluginManagerPrivate::scanfAllPlugin()
             QJsonObject &&dataJson = metaJson.value("MetaData").toObject();
             QString &&iid = metaJson.value("IID").toString();
             if (!pluginLoadIIDs.contains(iid)) {
-                qCWarning(logDPF) << "Invalid iid:" << fileName << iid;
+                qCDebug(logDPF) << "Invalid iid:" << fileName << iid;
                 continue;
             }
 
@@ -218,9 +218,11 @@ bool PluginManagerPrivate::isBlackListed(const QString &name)
         return true;
     }
 
-    if (blackListFilter && blackListFilter(name)) {
-        qCDebug(logDPF) << "Black plugin(filter): " << name << "don't load!";
-        return true;
+    for (const auto &filter : blackListFilters) {
+        if (filter && filter(name)) {
+            qCDebug(logDPF) << "Black plugin(filter): " << name << "don't load!";
+            return true;
+        }
     }
 
     return false;

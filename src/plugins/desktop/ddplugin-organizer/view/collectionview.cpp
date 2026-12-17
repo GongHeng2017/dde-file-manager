@@ -504,7 +504,8 @@ void CollectionViewPrivate::preproccessDropEvent(QDropEvent *event, const QUrl &
     if (WindowUtils::keyAltIsPressed()) {
         defaultAction = Qt::MoveAction;
     } else if (!WindowUtils::keyCtrlIsPressed()) {
-        if (FileUtils::isSameDevice(targetUrl, from)) {
+        // source may offer copy exclusively, e.g. Ctrl held on Wayland
+        if (FileUtils::isSameDevice(targetUrl, from) && event->possibleActions().testFlag(Qt::MoveAction)) {
             defaultAction = Qt::MoveAction;
         }
     }
@@ -1999,11 +2000,13 @@ void CollectionView::keyPressEvent(QKeyEvent *event)
         case Qt::Key_Space:
             if (!event->isAutoRepeat())
                 d->previewFiles();
+            break;
         case Qt::Key_F5:
             // use canvas refresh
             return QAbstractItemView::keyPressEvent(event);
         case Qt::Key_Delete:
-            d->moveToTrash();
+            if (!event->isAutoRepeat())
+                d->moveToTrash();
             return;
         default:
             break;
@@ -2017,7 +2020,8 @@ void CollectionView::keyPressEvent(QKeyEvent *event)
         break;
     case Qt::ShiftModifier: {
         if (event->key() == Qt::Key_Delete) {
-            d->deleteFiles();
+            if (!event->isAutoRepeat())
+                d->deleteFiles();
             return;
         }
     } break;
@@ -2177,6 +2181,8 @@ void CollectionView::startDrag(Qt::DropActions supportedActions)
         fmDebug() << "Drag handled by extension interface";
         return;
     }
+
+    DFMBASE_NAMESPACE::WindowUtils::adjustDragActions(&supportedActions);
 
     // Drag all selected items instead of just the selected items in the current view
     QModelIndexList validIndexes = selectionModel()->selectedIndexes();

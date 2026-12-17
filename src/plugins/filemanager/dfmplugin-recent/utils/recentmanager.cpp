@@ -340,6 +340,8 @@ void RecentHelper::openFileLocation(const QList<QUrl> &urls)
 void RecentHelper::contenxtMenuHandle(quint64 windowId, const QUrl &url, const QPoint &globalPos)
 {
     QMenu *menu = new QMenu;
+    menu->setObjectName("RecentFileContextMenu");
+    menu->setAccessibleName("RecentFileContextMenu");
     menu->addAction(QObject::tr("Open in new window"), [url]() {
         RecentEventCaller::sendOpenWindow(url);
     });
